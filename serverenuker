@@ -1,0 +1,109 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local HRP = Character:WaitForChild("HumanoidRootPart")
+local Humanoid = Character:WaitForChild("Humanoid")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local function isBannedColor(r, g, b)
+    if r < 0.15 and g < 0.15 and b < 0.15 then return true end
+    if r > 0.85 and g > 0.85 and b > 0.85 then return true end
+    return false
+end
+
+local function getRandomColor()
+    local r, g, b
+    repeat
+        r = math.random()
+        g = math.random()
+        b = math.random()
+    until not isBannedColor(r, g, b)
+    return Color3.new(r, g, b)
+end
+
+local function rtbyp(txt)
+    local letters = "abcdefghijklmnopqrstuvwxyz"
+    local result = ""
+    for index = 1, #txt do
+        local ran = math.random(1, #letters)
+        local ran2 = math.random(1, #letters)
+        local cg = letters:sub(ran, ran)
+        if math.random(1,2) > 1 then cg ..= letters:sub(ran2,ran2) end
+        if cg == "i" or cg == "b" or cg == "u" or cg == "s" then cg ..= letters:sub(ran2,ran2) end
+        result ..= "<" .. cg .. ">" .. txt:sub(index,index) .. "</" .. cg .. ">"
+    end
+    return result
+end
+
+local discordLink = "discord.gg/4GgZtc5T"
+local bypassedText = rtbyp(discordLink)
+
+-- Equip Paint tool
+local PaintTool = LocalPlayer.Backpack:WaitForChild("Paint", 10)
+if not PaintTool then warn("No Paint tool!") return end
+Humanoid:EquipTool(PaintTool)
+task.wait(0.8)
+
+-- Lift player 6 feet
+HRP.CFrame = HRP.CFrame + Vector3.new(0, 6, 0)
+task.wait(0.3)
+
+local Paint = LocalPlayer.PlayerGui:WaitForChild("Paint")
+local Brick = ReplicatedStorage:WaitForChild("Brick")
+local EquippedPaint = Character:WaitForChild("Paint", 10)
+local Script = EquippedPaint:WaitForChild("Script", 10)
+local Event = Script:WaitForChild("Event", 10)
+if not Event then warn("No Event!") return end
+
+-- Press block once
+local BuildUI = LocalPlayer.PlayerGui:WaitForChild("Build")
+BuildUI.Button.Text = "normal"
+task.wait(0.2)
+
+-- Set anchor button text to "anchor" just like other buttons
+local AnchorButton = Paint:FindFirstChild("Anchor") or Paint:FindFirstChild("anchor")
+if AnchorButton then
+    AnchorButton.Text = "anchor"
+    task.wait(0.2)
+end
+
+-- First fire: set Toxic + black
+Event:FireServer(
+    Brick,
+    Enum.NormalId.Top,
+    HRP.Position,
+    "both 🤝",
+    Color3.new(0, 0, 0),
+    "Toxic",
+    bypassedText,
+    nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
+    true
+)
+task.wait(0.1)
+
+-- Spray all 6 sides
+local surfaces = {
+    Enum.NormalId.Top,
+    Enum.NormalId.Bottom,
+    Enum.NormalId.Front,
+    Enum.NormalId.Back,
+    Enum.NormalId.Left,
+    Enum.NormalId.Right,
+}
+
+for _, surface in ipairs(surfaces) do
+    Event:FireServer(
+        Brick,
+        surface,
+        HRP.Position,
+        "both 🤝",
+        getRandomColor(),
+        "spray",
+        bypassedText,
+        nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
+        true
+    )
+    task.wait(0.45)
+end
+
+print("✅ Done!")
